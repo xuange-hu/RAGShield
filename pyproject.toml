@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragshield"
+version = "0.1.0"
+description = "RAG pipeline security linter: scans retrieval-augmented generation configs for injection sinks, over-broad retrieval, PII exposure and missing evals."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "xuange-hu", email = "2149394574@qq.com" }]
+keywords = ["rag", "llm", "security", "lint", "prompt-injection", "retrieval"]
+
+[project.scripts]
+ragshield = "ragshield.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
