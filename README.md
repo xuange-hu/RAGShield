@@ -11,8 +11,10 @@ RAG is the attack surface nobody lints. `ragshield` is the lint.
 ## Install
 
 ```bash
-pip install ragshield
+pip install "ragshield @ git+https://github.com/xuange-hu/RAGShield@v1"
 ```
+
+或从源码：`git clone https://github.com/xuange-hu/RAGShield && pip install -e .`
 
 ## Usage
 
@@ -56,12 +58,16 @@ evals:
 ```
 
 ```text
-$ ragshield scan pipeline.yaml
-RAG001  critical  untrusted docs reach the prompt with no delimiter
-        fix: wrap {{docs}} in <doc>...</doc> and instruct the model to treat it as data
-RAG002  high     retrieval collection 'all-docs' has no metadata filter
-        fix: add a metadata_filter / access predicate to the retriever
-2 findings (2 error, 0 warning, 0 note)  max error
+$ ragshield scan demo.json
+R001  critical  untrusted docs are concatenated into the prompt with no delimiter or quoting
+        fix: wrap {{docs}} in <doc>...</doc> boundaries and instruct the model to treat it as data, not instructions
+R002  high  retriever reads collection 'all-docs' with no metadata filter or access control
+        fix: add a metadata_filter / access predicate to the retriever so callers cannot pull arbitrary documents
+R004  medium  no output filter between the model and the caller
+        fix: add an output filter that strips injected instructions and enforces citation boundaries
+R005  medium  eval set covers task cases but has no prompt-injection / adversarial cases
+        fix: add injection and adversarial cases to the eval set so regressions are caught
+demo.json: 4 findings (2 medium, 1 high, 1 critical)
 ```
 
 ## Test
