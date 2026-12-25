@@ -1,5 +1,7 @@
 # RAGShield — RAG pipeline security linter
 
+[![ci](https://github.com/xuange-hu/RAGShield/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/xuange-hu/RAGShield/actions/workflows/ci.yml) [![v1](https://img.shields.io/badge/tag-v1-blue)](https://github.com/xuange-hu/RAGShield/releases/tag/v1)
+
 Scan retrieval-augmented generation (RAG) pipeline definitions for the
 security issues that matter once a model can be talked into doing things:
 untrusted documents concatenated into the prompt, retrieval that ignores
