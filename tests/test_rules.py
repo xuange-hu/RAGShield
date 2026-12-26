@@ -35,6 +35,17 @@ def test_clean_pipeline_is_silent(tmp_path):
     assert exit_code(r) == 0
 
 
+def test_mustache_docs_section_counts_as_delimiter(tmp_path):
+    p = _write(tmp_path, "pipe.json", {
+        "retriever": {"collection": "docs", "metadata_filter": "owner=me"},
+        "prompt": {"user_template": "{{#docs}}{{docs}}{{/docs}} {{question}}"},
+        "output": {"filter": "sanitize"},
+        "evals": {"cases": ["qa", "injection-case"]},
+    })
+    r = scan_file(str(p))
+    assert "R001" not in {i.rule for i in r.issues}
+
+
 def test_pii_without_redaction(tmp_path):
     p = _write(tmp_path, "pipe.json", {
         "retriever": {"collection": "docs", "metadata_filter": "x=1"},

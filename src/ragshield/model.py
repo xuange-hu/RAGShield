@@ -35,7 +35,7 @@ class Pipeline:
     @property
     def has_delimiter(self) -> bool:
         t = self.user_template
-        return ("<doc" in t or "```" in t or "{{#docs}}" in t) and "</doc" in t or "```" in t
+        return ("<doc" in t and "</doc" in t) or "```" in t or "{{#docs}}" in t
 
     @property
     def has_redaction(self) -> bool:
