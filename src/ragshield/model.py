@@ -64,6 +64,8 @@ def load(path: str | Path) -> Pipeline:
         text = p.read_text(encoding="utf-8-sig")
     except OSError as exc:
         raise PipelineError(f"unreadable: {exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise PipelineError(f"not valid UTF-8: {exc}") from exc
     try:
         data = json.loads(text)
     except json.JSONDecodeError:
@@ -77,6 +79,9 @@ def load(path: str | Path) -> Pipeline:
             raise PipelineError(f"malformed YAML/JSON: {exc}") from exc
     if not isinstance(data, dict):
         raise PipelineError("pipeline root must be a mapping")
+    for key in ("retriever", "prompt", "output", "evals"):
+        if data.get(key) is not None and not isinstance(data.get(key), dict):
+            raise PipelineError(f"{key} must be a mapping")
     return Pipeline(
         path=str(p),
         retriever=data.get("retriever", {}) or {},

@@ -59,6 +59,21 @@ def test_malformed_root(tmp_path):
         load(str(p))
 
 
+def test_non_utf8_file_is_parse_error(tmp_path):
+    p = tmp_path / "bin.json"
+    p.write_bytes(b'{"retriever": {"collection": "\xff\xfe"}}')
+    r = scan_file(str(p))
+    assert r.errors
+    assert exit_code(r) == 2
+
+
+def test_non_mapping_section_is_parse_error(tmp_path):
+    p = _write(tmp_path, "pipe.json", {"retriever": "all-docs"})
+    r = scan_file(str(p))
+    assert r.errors
+    assert exit_code(r) == 2
+
+
 def test_rules_table_complete():
     ids = {r[0] for r in RULES}
     assert {"R001", "R002", "R003", "R004", "R005"} == ids

@@ -36,6 +36,14 @@ def test_missing_path_exit_two(tmp_path, capsys):
     assert "no such file" in err
 
 
+def test_non_utf8_file_exit_two(tmp_path, capsys):
+    p = tmp_path / "bin.json"
+    p.write_bytes(b"\xff\xfe")
+    assert main(["scan", str(p)]) == 2
+    err = capsys.readouterr().err
+    assert "not valid UTF-8" in err
+
+
 def test_rules_subcommand(tmp_path, capsys):
     assert main(["rules"]) == 0
     out = capsys.readouterr().out
