@@ -53,7 +53,10 @@ class Pipeline:
 
     @property
     def eval_cases(self) -> list:
-        return list(self.evals.get("cases", []))
+        cases = self.evals.get("cases") or []
+        if not isinstance(cases, (list, tuple)):
+            cases = [cases]
+        return list(cases)
 
 
 def load(path: str | Path) -> Pipeline:

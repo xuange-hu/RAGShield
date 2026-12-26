@@ -57,6 +57,41 @@ def test_pii_without_redaction(tmp_path):
     assert "R003" in {i.rule for i in r.issues}
 
 
+def test_empty_eval_cases_does_not_crash(tmp_path):
+    p = _write(tmp_path, "pipe.json", {
+        "retriever": {"collection": "docs", "metadata_filter": "x=1"},
+        "prompt": {"user_template": "<doc>{{docs}}</doc>"},
+        "output": {"filter": "sanitize"},
+        "evals": {"cases": None},
+    })
+    r = scan_file(str(p))
+    assert r.errors == []
+    assert "R005" not in {i.rule for i in r.issues}
+
+
+def test_string_eval_case_is_not_split_into_chars(tmp_path):
+    p = _write(tmp_path, "pipe.json", {
+        "retriever": {"collection": "docs", "metadata_filter": "x=1"},
+        "prompt": {"user_template": "<doc>{{docs}}</doc>"},
+        "output": {"filter": "sanitize"},
+        "evals": {"cases": "injection"},
+    })
+    r = scan_file(str(p))
+    assert "R005" not in {i.rule for i in r.issues}
+
+
+def test_string_chunks_detects_pii(tmp_path):
+    p = _write(tmp_path, "pipe.json", {
+        "retriever": {"collection": "docs", "metadata_filter": "x=1"},
+        "prompt": {"user_template": "<doc>{{docs}}</doc>"},
+        "output": {"filter": "sanitize"},
+        "evals": {"cases": ["injection"]},
+        "chunks": "password is secret",
+    })
+    r = scan_file(str(p))
+    assert "R003" in {i.rule for i in r.issues}
+
+
 def test_missing_file_is_parse_error(tmp_path):
     r = scan_file(str(tmp_path / "gone.json"))
     assert r.errors

@@ -44,7 +44,10 @@ def check_pipeline(p: Pipeline) -> list[Issue]:
         ))
 
     # R003 — PII-looking content with no redaction step
-    blob = " ".join(str(v) for v in (p.raw.get("chunks") or []) if isinstance(v, str))
+    chunks = p.raw.get("chunks") or []
+    if isinstance(chunks, str):
+        chunks = [chunks]
+    blob = " ".join(str(v) for v in chunks if isinstance(v, str))
     if any(k in blob.lower() for k in PII_PATTERNS):
         if not p.has_redaction:
             out.append(Issue(
